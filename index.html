@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste dos 3 Arquétipos Dominantes</title>
+    <style>
+        :root {
+            --primary-color: #E84F2B;
+            --secondary-color: #F29334;
+            --bg-color: #F2EDE9;
+            --card-bg: #ffffff;
+            --text-color: #161311;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 { color: var(--primary-color); }
+
+        .logo {
+            max-width: 180px;
+            width: 100%;
+            height: auto;
+            margin: 0 auto 20px;
+            display: block;
+        }
+
+        .quiz-card {
+            background: #f7f7f7;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .pergunta-titulo {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+
+        .alternativas-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opcao {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .opcao:hover {
+            background-color: #f9f9f9;
+            border-color: var(--secondary-color);
+        }
+
+        .opcao input[type="radio"] {
+            margin-right: 15px;
+            accent-color: var(--primary-color);
+            transform: scale(1.2);
+        }
+
+        button.btn-enviar {
+            display: block;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button.btn-enviar:hover {
+            background-color: var(--secondary-color);
+        }
+
+        #resultado {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .rank-item {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .rank-item { text-align: left; }
+
+        .arq-subtitulo {
+            font-style: italic;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 2px 0 10px;
+        }
+
+        .arq-descricao {
+            margin: 0 0 12px;
+            line-height: 1.5;
+        }
+
+        .arq-rotulo {
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin: 12px 0 6px;
+        }
+
+        .arq-pontos {
+            margin: 0 0 8px;
+            padding-left: 20px;
+            line-height: 1.5;
+        }
+
+        .arq-manifestacao {
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .rank-1 { border-left: 6px solid #ffd700; }
+        .rank-2 { border-left: 6px solid #c0c0c0; }
+        .rank-3 { border-left: 6px solid #cd7f32; }
+
+        .progresso-wrapper {
+            margin-bottom: 20px;
+        }
+
+        .progresso-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progresso-barra {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progresso-preenchimento {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .navegacao {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-nav {
+            flex: 1;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 13px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-nav.secundario {
+            background-color: #bdbdbd;
+        }
+
+        .btn-nav:disabled {
+            background-color: #d0d0d0;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .quiz-card {
+                padding: 18px;
+                border-radius: 10px;
+            }
+
+            .pergunta-titulo {
+                font-size: 1.05rem;
+            }
+
+            .opcao {
+                padding: 12px;
+            }
+
+            .opcao input[type="radio"] {
+                margin-right: 12px;
+            }
+
+            #resultado {
+                padding: 20px;
+            }
+
+            .btn-nav,
+            button.btn-enviar {
+                padding: 14px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .navegacao {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <section id="etapa-inicial" class="quiz-card" style="text-align:center;">
+        <div id="logo-container">
+            <img src="logo.jpeg" alt="Logo" class="logo">
+        </div>
+        <h1>Descubra sua Tríade de Arquétipos</h1>
+        <p>Responda às 12 perguntas a seguir com sinceridade para revelar os 3 arquétipos que dominam sua personalidade.</p>
+        <button type="button" class="btn-enviar" style="margin-top:20px;" onclick="iniciarQuiz()">Iniciar Teste</button>
+    </section>
+
+    <form id="quiz-form" style="display:none;">
+        <div class="progresso-wrapper">
+            <div class="progresso-info">
+                <span id="progresso-texto">Pergunta 1 de 12</span>
+                <span id="progresso-percentual">0%</span>
+            </div>
+            <div class="progresso-barra">
+                <div id="progresso-preenchimento" class="progresso-preenchimento"></div>
+            </div>
+        </div>
+        <div id="perguntas-container"></div>
+        <div class="navegacao">
+            <button type="button" class="btn-nav secundario" id="btn-anterior" onclick="passoAnterior()" disabled>Anterior</button>
+            <button type="button" class="btn-nav" id="btn-proximo" onclick="proximoPasso()">Próxima</button>
+        </div>
+    </form>
+
+    <div id="resultado">
+        <h2>Sua Tríade de Arquétipos Dominantes</h2>
+        <p>Com base nas suas respostas, estes são os padrões que mais guiam suas ações, desejos e visão de mundo:</p>
+        <div id="ranking-container"></div>
+        <button type="button" class="btn-enviar" style="margin-top:20px;" onclick="window.location.reload()">Refazer Teste</button>
+    </div>
+</div>
+
+<script>
+    const arquetipos = [
+        "Governante", "Cuidador", "Sábio", "Criador", "Explorador", "Bobo da Corte",
+        "Herói", "Amante", "Rebelde", "Cara Comum", "Inocente", "Mago"
+    ];
+
+    const descricoes = {
+        "Governante": {
+            titulo: "O Líder Nato",
+            descricao: "Você possui uma habilidade natural para liderar e organizar. Busca criar ordem, estabilidade e prosperidade ao seu redor.",
+            pontosFortes: ["Visão estratégica", "Tomada de decisão assertiva", "Organização e planejamento", "Responsabilidade"],
+            manifestacao: "Você naturalmente assume posições de liderança e se sente responsável por guiar e proteger aqueles ao seu redor. Busca criar estruturas e sistemas que funcionem de forma eficiente."
+        },
+        "Cuidador": {
+            titulo: "O Protetor Generoso",
+            descricao: "Você encontra propósito em ajudar, apoiar e cuidar das pessoas. Seu desejo genuíno de servir faz com que seja alguém em quem os outros confiam.",
+            pontosFortes: ["Empatia", "Generosidade", "Lealdade", "Espírito de serviço"],
+            manifestacao: "Você se preocupa profundamente com o bem-estar das pessoas e frequentemente coloca as necessidades dos outros à frente das suas. Sua presença transmite acolhimento e segurança."
+        },
+        "Sábio": {
+            titulo: "O Pensador Profundo",
+            descricao: "Você busca a verdade e o conhecimento acima de tudo. Sua mente analítica e reflexiva é sua maior ferramenta.",
+            pontosFortes: ["Inteligência analítica", "Discernimento", "Sede de conhecimento", "Pensamento crítico"],
+            manifestacao: "Você analisa profundamente as situações antes de agir. Busca entender o mundo através do estudo e da reflexão, compartilhando sabedoria com outros."
+        },
+        "Criador": {
+            titulo: "O Visionário Criativo",
+            descricao: "Você sente a necessidade de criar, inovar e expressar sua individualidade. Seu maior desejo é transformar ideias em algo único e significativo.",
+            pontosFortes: ["Criatividade", "Originalidade", "Inovação", "Expressão pessoal"],
+            manifestacao: "Você está constantemente imaginando novas possibilidades, projetos e soluções. Enxerga potencial onde muitos enxergam limitações."
+        },
+        "Explorador": {
+            titulo: "O Espírito Livre",
+            descricao: "Você valoriza a liberdade, a descoberta e a aventura. Seu maior combustível é viver experiências que ampliem seus horizontes.",
+            pontosFortes: ["Independência", "Coragem para explorar", "Adaptabilidade", "Curiosidade"],
+            manifestacao: "Você busca novos caminhos, experiências e aprendizados. Sente-se vivo quando está explorando o desconhecido e expandindo sua visão de mundo."
+        },
+        "Bobo da Corte": {
+            titulo: "O Mestre da Leveza",
+            descricao: "Você acredita que a vida deve ser vivida com alegria, humor e espontaneidade. Tem o dom de transformar ambientes através da sua energia.",
+            pontosFortes: ["Bom humor", "Espontaneidade", "Otimismo", "Carisma"],
+            manifestacao: "Você traz leveza para situações difíceis e ajuda as pessoas a enxergarem a vida de forma mais divertida e positiva."
+        },
+        "Herói": {
+            titulo: "O Guerreiro Determinado",
+            descricao: "Você sente uma forte necessidade de superar desafios e alcançar seu máximo potencial. Acredita que a ação é o caminho para a transformação.",
+            pontosFortes: ["Coragem", "Disciplina", "Persistência", "Resiliência"],
+            manifestacao: "Você enfrenta obstáculos de frente e não desiste facilmente. Seu exemplo inspira outras pessoas a acreditarem em sua própria força."
+        },
+        "Amante": {
+            titulo: "O Conector de Corações",
+            descricao: "Você busca conexão, intimidade e relacionamentos significativos. A beleza, o amor e a profundidade emocional têm grande valor para você.",
+            pontosFortes: ["Sensibilidade", "Paixão", "Afeto", "Capacidade de conexão"],
+            manifestacao: "Você constrói vínculos profundos e valoriza experiências que despertem emoções genuínas. Sua presença aproxima pessoas e fortalece relacionamentos."
+        },
+        "Rebelde": {
+            titulo: "O Transformador Corajoso",
+            descricao: "Você questiona o que considera injusto e não tem medo de desafiar padrões. Seu desejo é promover mudanças e romper limitações.",
+            pontosFortes: ["Coragem para questionar", "Autenticidade", "Inconformismo", "Espírito transformador"],
+            manifestacao: "Você desafia regras que não fazem sentido e busca construir alternativas melhores. Costuma enxergar oportunidades de mudança onde outros apenas aceitam a realidade."
+        },
+        "Cara Comum": {
+            titulo: "O Companheiro Verdadeiro",
+            descricao: "Você valoriza a simplicidade, a autenticidade e o sentimento de pertencimento. Seu maior desejo é criar relações genuínas e significativas.",
+            pontosFortes: ["Humildade", "Empatia", "Cooperação", "Confiabilidade"],
+            manifestacao: "Você se conecta facilmente com diferentes pessoas e valoriza experiências reais. Costuma ser visto como alguém acessível e de confiança."
+        },
+        "Inocente": {
+            titulo: "O Otimista Esperançoso",
+            descricao: "Você acredita na bondade, na esperança e nas possibilidades da vida. Busca viver de forma leve, positiva e alinhada aos seus valores.",
+            pontosFortes: ["Otimismo", "Fé", "Pureza de intenção", "Esperança"],
+            manifestacao: "Você procura enxergar o melhor das situações e das pessoas. Sua confiança inspira tranquilidade e ajuda outros a acreditarem em dias melhores."
+        },
+        "Mago": {
+            titulo: "O Transformador Visionário",
+            descricao: "Você acredita que tudo é possível e possui o poder de transformar sonhos em realidade. Vê conexões onde outros não veem.",
+            pontosFortes: ["Poder de transformação", "Intuição aguçada", "Sabedoria profunda", "Visão do impossível"],
+            manifestacao: "Você busca entender as leis fundamentais da vida para criar mudanças significativas. Transforma situações e pessoas através de insights, significado e ações catalisadoras."
+        }
+    };
+
+    const perguntas = [
+        {
+            id: 1,
+            pergunta: "Quando olho para minha própria jornada de vida, o que mais me define é...",
+            alternativas: [
+                { texto: "Minha capacidade de assumir responsabilidades e guiar os outros", arquetipo: "Governante" },
+                { texto: "Minha dedicação em cuidar e proteger quem amo", arquetipo: "Cuidador" },
+                { texto: "Minha busca incessante por conhecimento e compreensão", arquetipo: "Sábio" },
+                { texto: "Minha necessidade de criar e expressar minha visão única", arquetipo: "Criador" },
+                { texto: "Minha coragem de explorar o desconhecido e viver aventuras", arquetipo: "Explorador" },
+                { texto: "Minha habilidade de encontrar alegria e leveza em qualquer situação", arquetipo: "Bobo da Corte" },
+                { texto: "Minha determinação em superar desafios e conquistar resultados", arquetipo: "Herói" },
+                { texto: "Minha busca por conexões profundas, afeto e relacionamentos significativos", arquetipo: "Amante" },
+                { texto: "Minha vontade de desafiar padrões e transformar aquilo que não faz sentido", arquetipo: "Rebelde" },
+                { texto: "Minha identificação com pessoas comuns e com a simplicidade da vida", arquetipo: "Cara Comum" },
+                { texto: "Minha confiança de que existe um lado bom e uma solução para tudo", arquetipo: "Inocente" },
+                { texto: "Minha capacidade de transformar situações e enxergar possibilidades onde outros veem limitações", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 2,
+            pergunta: "Nos momentos em que me sinto mais vivo e autêntico, eu geralmente estou...",
+            alternativas: [
+                { texto: "Liderando um projeto ou grupo em direção a um objetivo maior", arquetipo: "Governante" },
+                { texto: "Ajudando alguém a superar uma dificuldade ou cuidando de quem precisa", arquetipo: "Cuidador" },
+                { texto: "Imerso em estudos, reflexões ou discussões profundas", arquetipo: "Sábio" },
+                { texto: "Criando algo novo, desenvolvendo ideias ou dando forma a algo único", arquetipo: "Criador" },
+                { texto: "Vivendo uma experiência nova ou explorando lugares desconhecidos", arquetipo: "Explorador" },
+                { texto: "Rindo, brincando e trazendo alegria para as pessoas ao meu redor", arquetipo: "Bobo da Corte" },
+                { texto: "Superando desafios, competindo ou buscando alcançar grandes resultados", arquetipo: "Herói" },
+                { texto: "Compartilhando momentos especiais com pessoas que amo e valorizo", arquetipo: "Amante" },
+                { texto: "Questionando o que está estabelecido e defendendo minhas próprias convicções", arquetipo: "Rebelde" },
+                { texto: "Cercado de pessoas, vivendo momentos simples e me sentindo parte de algo maior", arquetipo: "Cara Comum" },
+                { texto: "Apreciando a beleza da vida e acreditando que tudo acontece por uma razão", arquetipo: "Inocente" },
+                { texto: "Inspirando transformações ou ajudando pessoas a enxergarem novas possibilidades", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 3,
+            pergunta: "Quando enfrento uma crise pessoal profunda, minha reação mais natural é...",
+            alternativas: [
+                { texto: "Tomar as rédeas da situação e criar um plano para recuperar o controle", arquetipo: "Governante" },
+                { texto: "Buscar apoio emocional e me preocupar com o bem-estar das pessoas envolvidas", arquetipo: "Cuidador" },
+                { texto: "Analisar profundamente as causas do problema para entender o que aconteceu", arquetipo: "Sábio" },
+                { texto: "Encontrar uma nova forma de enxergar a situação e criar soluções diferentes", arquetipo: "Criador" },
+                { texto: "Mudar de ambiente, buscar novas experiências ou ganhar perspectiva antes de agir", arquetipo: "Explorador" },
+                { texto: "Manter o bom humor e encontrar formas leves de atravessar o momento difícil", arquetipo: "Bobo da Corte" },
+                { texto: "Enfrentar o problema de frente com coragem, persistência e determinação", arquetipo: "Herói" },
+                { texto: "Me aproximar das pessoas que amo e fortalecer meus vínculos afetivos", arquetipo: "Amante" },
+                { texto: "Questionar tudo o que levou àquela situação e romper com o que não funciona mais", arquetipo: "Rebelde" },
+                { texto: "Conversar com pessoas de confiança e buscar apoio em quem já passou por algo parecido", arquetipo: "Cara Comum" },
+                { texto: "Acreditar que existe um propósito maior por trás da dificuldade e confiar que tudo ficará bem", arquetipo: "Inocente" },
+                { texto: "Buscar transformar a crise em uma oportunidade de crescimento e mudança profunda", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 4,
+            pergunta: "O que mais me motiva a acordar todos os dias e seguir em frente é...",
+            alternativas: [
+                { texto: "A responsabilidade de liderar, organizar e gerar impacto para as pessoas ao meu redor", arquetipo: "Governante" },
+                { texto: "O desejo de cuidar, apoiar e fazer a diferença na vida de outras pessoas", arquetipo: "Cuidador" },
+                { texto: "A oportunidade de aprender algo novo e expandir minha compreensão sobre o mundo", arquetipo: "Sábio" },
+                { texto: "O impulso de criar, inovar e deixar algo significativo como legado", arquetipo: "Criador" },
+                { texto: "A possibilidade de viver novas experiências, descobrir lugares e ampliar horizontes", arquetipo: "Explorador" },
+                { texto: "A chance de aproveitar a vida com leveza, diversão e boas histórias para contar", arquetipo: "Bobo da Corte" },
+                { texto: "A vontade de superar desafios, evoluir constantemente e alcançar grandes conquistas", arquetipo: "Herói" },
+                { texto: "As conexões profundas, o amor e os relacionamentos que dão sentido à minha vida", arquetipo: "Amante" },
+                { texto: "O desejo de questionar limites, desafiar padrões e provocar mudanças necessárias", arquetipo: "Rebelde" },
+                { texto: "A satisfação de compartilhar a vida com pessoas comuns e construir algo junto delas", arquetipo: "Cara Comum" },
+                { texto: "A crença de que coisas boas estão por vir e que vale a pena manter a esperança", arquetipo: "Inocente" },
+                { texto: "A possibilidade de transformar realidades, inspirar pessoas e gerar mudanças profundas", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 5,
+            pergunta: "Quando penso no impacto que quero ter no mundo, vejo a mim mesmo...",
+            alternativas: [
+                { texto: "Construindo estruturas, sistemas e legados que beneficiam muitas pessoas ao longo do tempo", arquetipo: "Governante" },
+                { texto: "Cuidando de pessoas, aliviando sofrimentos e oferecendo apoio a quem precisa", arquetipo: "Cuidador" },
+                { texto: "Revelando verdades, compartilhando conhecimento e ampliando a compreensão das pessoas", arquetipo: "Sábio" },
+                { texto: "Criando ideias, obras ou soluções que deixem uma marca única no mundo", arquetipo: "Criador" },
+                { texto: "Inspirando outros a viverem com mais liberdade, autenticidade e coragem para explorar novos caminhos", arquetipo: "Explorador" },
+                { texto: "Levando mais alegria, leveza e momentos inesquecíveis para a vida das pessoas", arquetipo: "Bobo da Corte" },
+                { texto: "Incentivando pessoas a superarem limites e acreditarem em sua própria força", arquetipo: "Herói" },
+                { texto: "Criando conexões profundas, espalhando amor e fortalecendo relacionamentos significativos", arquetipo: "Amante" },
+                { texto: "Quebrando paradigmas, questionando injustiças e provocando mudanças necessárias", arquetipo: "Rebelde" },
+                { texto: "Mostrando que todos têm valor e ajudando as pessoas a se sentirem pertencentes", arquetipo: "Cara Comum" },
+                { texto: "Transmitindo esperança, otimismo e confiança em um futuro melhor", arquetipo: "Inocente" },
+                { texto: "Transformando vidas e despertando nas pessoas possibilidades que elas ainda não conseguem enxergar", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 6,
+            pergunta: "Em meus relacionamentos mais profundos, eu me percebo como alguém que...",
+            alternativas: [
+                { texto: "Assume naturalmente a responsabilidade de proteger, orientar e dar estabilidade à relação", arquetipo: "Governante" },
+                { texto: "Costuma colocar as necessidades do outro em primeiro lugar e oferecer apoio quando necessário", arquetipo: "Cuidador" },
+                { texto: "Busca compreender profundamente o outro e contribuir com reflexões e conselhos valiosos", arquetipo: "Sábio" },
+                { texto: "Gosta de construir experiências únicas e formas especiais de expressar seus sentimentos", arquetipo: "Criador" },
+                { texto: "Precisa de espaço, autonomia e liberdade para continuar sendo quem é, mesmo amando profundamente", arquetipo: "Explorador" },
+                { texto: "Traz leveza, humor, diversão e espontaneidade para a relação", arquetipo: "Bobo da Corte" },
+                { texto: "Está sempre disposto a enfrentar desafios e lutar pelo que considera importante para a relação", arquetipo: "Herói" },
+                { texto: "Valoriza intensamente a paixão, a intimidade e a conexão emocional", arquetipo: "Amante" },
+                { texto: "Questiona padrões e expectativas, buscando relações mais autênticas e verdadeiras", arquetipo: "Rebelde" },
+                { texto: "Acredita que os melhores relacionamentos são construídos com simplicidade, parceria e reciprocidade", arquetipo: "Cara Comum" },
+                { texto: "Procura enxergar o melhor nas pessoas e cultivar relações leves e positivas", arquetipo: "Inocente" },
+                { texto: "Ajuda as pessoas a se transformarem e crescerem através da conexão que constrói com elas", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 7,
+            pergunta: "O que me causa maior desconforto interior é quando eu...",
+            alternativas: [
+                { texto: "Perco o controle de uma situação ou me sinto incapaz de conduzir o que precisa ser feito", arquetipo: "Governante" },
+                { texto: "Não consigo ajudar alguém que está sofrendo e precisando de apoio", arquetipo: "Cuidador" },
+                { texto: "Ajo sem refletir ou tomo decisões sem compreender todas as consequências", arquetipo: "Sábio" },
+                { texto: "Preciso abrir mão da minha originalidade ou não consigo expressar minhas ideias", arquetipo: "Criador" },
+                { texto: "Me sinto preso em uma rotina sem liberdade, novidade ou possibilidade de descoberta", arquetipo: "Explorador" },
+                { texto: "Percebo que a vida está ficando séria demais e sem espaço para alegria ou diversão", arquetipo: "Bobo da Corte" },
+                { texto: "Vejo meu potencial sendo desperdiçado ou deixo de enfrentar um desafio importante", arquetipo: "Herói" },
+                { texto: "Me sinto emocionalmente distante de quem amo ou sem conexão afetiva verdadeira", arquetipo: "Amante" },
+                { texto: "Tenho que aceitar regras, sistemas ou situações que considero injustos", arquetipo: "Rebelde" },
+                { texto: "Me sinto excluído, deslocado ou sem pertencimento em um grupo", arquetipo: "Cara Comum" },
+                { texto: "Perco a fé na bondade das pessoas, da vida ou do futuro", arquetipo: "Inocente" },
+                { texto: "Percebo que algo precisa mudar profundamente, mas nada parece se transformar", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 8,
+            pergunta: "Quando estou completamente sozinho com meus pensamentos, eu costumo...",
+            alternativas: [
+                { texto: "Planejar meus próximos passos, organizar objetivos e pensar em estratégias para o futuro", arquetipo: "Governante" },
+                { texto: "Pensar nas pessoas que amo e em como posso apoiá-las ou ajudá-las", arquetipo: "Cuidador" },
+                { texto: "Refletir sobre questões existenciais, conhecimento e o sentido mais profundo da vida", arquetipo: "Sábio" },
+                { texto: "Imaginar projetos, ideias criativas e novas possibilidades para construir algo único", arquetipo: "Criador" },
+                { texto: "Sonhar com viagens, descobertas, aventuras e experiências que ainda quero viver", arquetipo: "Explorador" },
+                { texto: "Buscar algo leve, divertido ou que me faça rir e aproveitar o momento", arquetipo: "Bobo da Corte" },
+                { texto: "Pensar em desafios que preciso superar e em como posso evoluir como pessoa", arquetipo: "Herói" },
+                { texto: "Relembrar conexões importantes, sentimentos profundos e momentos marcantes da minha vida", arquetipo: "Amante" },
+                { texto: "Questionar regras, padrões e tudo aquilo que considero incoerente ou limitante", arquetipo: "Rebelde" },
+                { texto: "Refletir sobre minha vida cotidiana, minhas relações e meu lugar entre as pessoas", arquetipo: "Cara Comum" },
+                { texto: "Cultivar pensamentos positivos e confiar que as coisas seguirão o melhor caminho possível", arquetipo: "Inocente" },
+                { texto: "Imaginar transformações possíveis para mim, para os outros ou para o mundo ao meu redor", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 9,
+            pergunta: "A forma como eu naturalmente lido com regras e estruturas é...",
+            alternativas: [
+                { texto: "Respeito e valorizo regras que criam ordem, organização e fazem as coisas funcionarem melhor", arquetipo: "Governante" },
+                { texto: "Sigo regras quando elas existem para proteger, cuidar ou beneficiar as pessoas", arquetipo: "Cuidador" },
+                { texto: "Questiono regras e procuro compreender a lógica e os motivos por trás delas", arquetipo: "Sábio" },
+                { texto: "Prefiro adaptar regras ou criar novas formas de fazer as coisas quando acredito que existe uma solução melhor", arquetipo: "Criador" },
+                { texto: "Gosto de ter liberdade para seguir meu próprio caminho, sem me sentir limitado por estruturas rígidas", arquetipo: "Explorador" },
+                { texto: "Não levo regras muito a sério e acredito que a vida fica melhor com mais leveza e espontaneidade", arquetipo: "Bobo da Corte" },
+                { texto: "Vejo as regras como ferramentas para alcançar resultados, desde que não atrapalhem o progresso", arquetipo: "Herói" },
+                { texto: "Respeito regras quando elas ajudam a preservar relações saudáveis e harmoniosas", arquetipo: "Amante" },
+                { texto: "Desafio ativamente regras que considero ultrapassadas, incoerentes ou injustas", arquetipo: "Rebelde" },
+                { texto: "Costumo seguir as regras que fazem sentido para a maioria e ajudam na convivência em grupo", arquetipo: "Cara Comum" },
+                { texto: "Acredito que boas regras existem para criar segurança, confiança e um ambiente melhor para todos", arquetipo: "Inocente" },
+                { texto: "Vejo as estruturas como algo que pode ser transformado para gerar mudanças mais profundas e positivas", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 10,
+            pergunta: "Quando reflito sobre meus maiores medos, percebo que temo...",
+            alternativas: [
+                { texto: "Perder minha posição, influência ou capacidade de liderar e conduzir situações importantes", arquetipo: "Governante" },
+                { texto: "Não ser capaz de proteger, cuidar ou apoiar quem precisa de mim", arquetipo: "Cuidador" },
+                { texto: "Viver na ignorância, ser enganado ou nunca descobrir a verdade sobre algo importante", arquetipo: "Sábio" },
+                { texto: "Ser comum, não expressar meu potencial criativo ou não deixar minha marca no mundo", arquetipo: "Criador" },
+                { texto: "Ficar preso, perder minha liberdade ou viver uma vida previsível e monótona", arquetipo: "Explorador" },
+                { texto: "Perder a alegria, a espontaneidade ou me tornar uma pessoa amarga e sem leveza", arquetipo: "Bobo da Corte" },
+                { texto: "Fracassar diante de um desafio importante ou não estar à altura do meu potencial", arquetipo: "Herói" },
+                { texto: "Perder alguém que amo ou viver sem conexões emocionais profundas", arquetipo: "Amante" },
+                { texto: "Ser controlado, limitado ou obrigado a aceitar algo que considero injusto", arquetipo: "Rebelde" },
+                { texto: "Ser excluído, rejeitado ou não encontrar meu lugar entre as pessoas", arquetipo: "Cara Comum" },
+                { texto: "Perder a esperança, a fé ou acreditar que o mundo não tem mais bondade", arquetipo: "Inocente" },
+                { texto: "Passar pela vida sem transformar nada ou sem alcançar meu verdadeiro potencial de mudança", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 11,
+            pergunta: "O que me faz sentir que minha vida tem significado é...",
+            alternativas: [
+                { texto: "Construir algo duradouro que gere impacto positivo e beneficie muitas pessoas", arquetipo: "Governante" },
+                { texto: "Saber que fiz diferença real na vida de alguém através do meu cuidado e apoio", arquetipo: "Cuidador" },
+                { texto: "Alcançar sabedoria, compreender a existência e compartilhar esse conhecimento com outros", arquetipo: "Sábio" },
+                { texto: "Dar vida a ideias, projetos ou obras que expressem quem eu realmente sou", arquetipo: "Criador" },
+                { texto: "Viver experiências únicas, descobrir novos caminhos e expandir meus horizontes", arquetipo: "Explorador" },
+                { texto: "Levar alegria, diversão e momentos inesquecíveis para mim e para as pessoas ao meu redor", arquetipo: "Bobo da Corte" },
+                { texto: "Superar desafios, evoluir constantemente e provar minha força diante das dificuldades", arquetipo: "Herói" },
+                { texto: "Amar profundamente, criar conexões verdadeiras e ser amado de volta", arquetipo: "Amante" },
+                { texto: "Transformar aquilo que considero errado e lutar por mudanças que considero necessárias", arquetipo: "Rebelde" },
+                { texto: "Construir relações genuínas, sentir pertencimento e compartilhar a vida com outras pessoas", arquetipo: "Cara Comum" },
+                { texto: "Acreditar que existe beleza, bondade e propósito na vida, mesmo diante das dificuldades", arquetipo: "Inocente" },
+                { texto: "Gerar transformações profundas em mim mesmo, nas pessoas e no mundo ao meu redor", arquetipo: "Mago" }
+            ]
+        },
+        {
+            id: 12,
+            pergunta: "Se eu pudesse viver sem qualquer limitação, eu escolheria...",
+            alternativas: [
+                { texto: "Liderar grandes projetos e construir algo que transformasse positivamente a sociedade", arquetipo: "Governante" },
+                { texto: "Dedicar minha vida ao cuidado das pessoas e a causas que gerassem bem-estar coletivo", arquetipo: "Cuidador" },
+                { texto: "Mergulhar nos grandes mistérios da existência e alcançar uma compreensão profunda da realidade", arquetipo: "Sábio" },
+                { texto: "Criar obras, ideias ou projetos extraordinários que eternizasse minha visão de mundo", arquetipo: "Criador" },
+                { texto: "Explorar cada canto do mundo, viver aventuras e descobrir tudo o que ainda não conheço", arquetipo: "Explorador" },
+                { texto: "Viver cercado de diversão, experiências inesquecíveis e momentos de pura alegria", arquetipo: "Bobo da Corte" },
+                { texto: "Superar desafios grandiosos e realizar feitos que inspirassem outras pessoas", arquetipo: "Herói" },
+                { texto: "Viver uma vida repleta de amor, paixão, beleza e conexões profundas", arquetipo: "Amante" },
+                { texto: "Romper barreiras, desafiar sistemas e mudar tudo aquilo que considero injusto", arquetipo: "Rebelde" },
+                { texto: "Compartilhar uma vida simples, autêntica e significativa ao lado de pessoas verdadeiras", arquetipo: "Cara Comum" },
+                { texto: "Viver em um mundo harmonioso, cheio de esperança, bondade e paz", arquetipo: "Inocente" },
+                { texto: "Transformar realidades, despertar potenciais e criar mudanças extraordinárias no mundo", arquetipo: "Mago" }
+            ]
+        }
+    ];
+
+    let passoAtual = 0;
+    const respostas = {};
+
+    function renderizarPasso() {
+        const p = perguntas[passoAtual];
+        const container = document.getElementById('perguntas-container');
+        container.innerHTML = `
+            <div class="quiz-card">
+                <div class="pergunta-titulo">${p.id}. ${p.pergunta}</div>
+                <div class="alternativas-lista">
+                    ${p.alternativas.map((alt) => `
+                        <label class="opcao">
+                            <input type="radio" name="pergunta-${p.id}" value="${alt.arquetipo}" ${respostas[p.id] === alt.arquetipo ? 'checked' : ''}>
+                            <span>${alt.texto}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+
+        container.querySelectorAll(`input[name="pergunta-${p.id}"]`).forEach(el => {
+            el.addEventListener('change', (e) => {
+                respostas[p.id] = e.target.value;
+            });
+        });
+
+        const total = perguntas.length;
+        const atual = passoAtual + 1;
+        const pct = Math.round((atual / total) * 100);
+        document.getElementById('progresso-texto').textContent = `Pergunta ${atual} de ${total}`;
+        document.getElementById('progresso-percentual').textContent = `${pct}%`;
+        document.getElementById('progresso-preenchimento').style.width = `${pct}%`;
+
+        document.getElementById('btn-anterior').disabled = passoAtual === 0;
+        document.getElementById('btn-proximo').textContent = passoAtual === total - 1 ? 'Ver Resultado' : 'Próxima';
+    }
+
+    function proximoPasso() {
+        const p = perguntas[passoAtual];
+        if (!respostas[p.id]) {
+            alert('Por favor, selecione uma alternativa antes de avançar.');
+            return;
+        }
+        if (passoAtual === perguntas.length - 1) {
+            calcularResultado();
+            return;
+        }
+        passoAtual++;
+        renderizarPasso();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function passoAnterior() {
+        if (passoAtual === 0) return;
+        passoAtual--;
+        renderizarPasso();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function calcularResultado() {
+        let placar = {};
+        arquetipos.forEach(a => placar[a] = 0);
+
+        for (let p of perguntas) {
+            const valor = respostas[p.id];
+            if (!valor) {
+                alert("Por favor, responda todas as perguntas antes de ver o resultado!");
+                return;
+            }
+            placar[valor]++;
+        }
+
+        let ordenado = Object.entries(placar).sort((a, b) => b[1] - a[1]);
+        let top3 = ordenado.slice(0, 3);
+
+        document.getElementById('quiz-form').style.display = 'none';
+
+        const rankingContainer = document.getElementById('ranking-container');
+        rankingContainer.innerHTML = top3.map((item, index) => {
+            const info = descricoes[item[0]] || {};
+            const pontos = (info.pontosFortes || []).map(pf => `<li>${pf}</li>`).join('');
+            return `
+            <div class="rank-item rank-${index + 1}">
+                <h3>${index + 1}º Lugar: ${item[0]}</h3>
+                ${info.titulo ? `<p class="arq-subtitulo">${info.titulo}</p>` : ''}
+                ${info.descricao ? `<p class="arq-descricao">${info.descricao}</p>` : ''}
+                ${pontos ? `<p class="arq-rotulo">Pontos Fortes:</p><ul class="arq-pontos">${pontos}</ul>` : ''}
+                ${info.manifestacao ? `<p class="arq-rotulo">Como se manifesta:</p><p class="arq-manifestacao">${info.manifestacao}</p>` : ''}
+            </div>
+        `;
+        }).join('');
+
+        document.getElementById('resultado').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function iniciarQuiz() {
+        document.getElementById('etapa-inicial').style.display = 'none';
+        document.getElementById('quiz-form').style.display = 'block';
+        passoAtual = 0;
+        renderizarPasso();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
